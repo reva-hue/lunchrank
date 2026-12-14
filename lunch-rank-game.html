@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff6e8">
+  <title>Waukee Lunch Royal Rumble</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #26372e;
+      --muted: #6d786e;
+      --paper: #fffef9;
+      --purple: #405d48;
+      --gold: #e2b94f;
+      --line: #dfe7dc;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 85% 5%, #f5dfbd 0, transparent 26rem),
+        linear-gradient(160deg, #f8f5e9, #eaf0e8 70%);
+      font-family: ui-rounded, "Avenir Next", Avenir, system-ui, sans-serif;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .page {
+      width: min(1050px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 38px 0 64px;
+    }
+
+    .masthead { text-align: center; margin-bottom: 28px; }
+    .eyebrow {
+      display: inline-block;
+      padding: 7px 12px;
+      border: 1px solid #d5dfd1;
+      border-radius: 999px;
+      color: #405d48;
+      background: #fffef9;
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 13px 0 8px;
+      font-size: clamp(2rem, 6vw, 3.7rem);
+      letter-spacing: -.055em;
+      line-height: 1;
+    }
+    .intro { max-width: 580px; margin: 0 auto; color: var(--muted); line-height: 1.55; }
+
+    .palace {
+      position: relative;
+      height: clamp(340px, 48vw, 470px);
+      overflow: hidden;
+      margin: 28px 0;
+      border: 3px solid #ffffff;
+      border-radius: 28px;
+      background: linear-gradient(#cfddc5 0%, #f3f0de 68%, #e9d9a8 100%);
+      box-shadow: 0 15px 40px #734c1917;
+    }
+    .palace-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .winner-character {
+      position: absolute;
+      z-index: 3;
+      bottom: 46px;
+      left: 50%;
+      display: grid;
+      justify-items: center;
+      transform: translateX(-50%);
+      filter: drop-shadow(0 8px 3px #4c392b55);
+    }
+    .winner-crown { z-index: 1; margin-bottom: -20px; font-size: clamp(3.2rem, 7vw, 5rem); line-height: 1; }
+    .winner-food { font-size: clamp(7rem, 16vw, 10rem); line-height: 1; }
+    .winner-food svg { display: block; width: clamp(120px, 17vw, 180px); height: clamp(120px, 17vw, 180px); overflow: visible; }
+    .palace-copy {
+      position: absolute;
+      z-index: 2;
+      top: 17px;
+      left: 50%;
+      width: min(78%, 560px);
+      padding: 10px 18px;
+      border: 3px solid #5b765b;
+      border-radius: 20px;
+      background: #fffdf2f2;
+      box-shadow: 0 5px 0 #405d48;
+      text-align: center;
+      transform: translateX(-50%);
+    }
+    .palace-label { color: #405d48; font-size: .74rem; font-weight: 950; letter-spacing: .11em; text-transform: uppercase; }
+    .palace h2 { overflow: hidden; margin: 2px 0 0; font-size: clamp(1.2rem, 3.2vw, 2rem); letter-spacing: -.04em; text-overflow: ellipsis; white-space: nowrap; }
+    .palace p { margin: 1px 0 0; color: #65532d; font-size: .9rem; font-weight: 800; }
+    .palace-art {
+      position: absolute;
+      z-index: 2;
+      top: 48%;
+      right: 7%;
+      padding: 10px 16px;
+      border: 3px solid #5b765b;
+      border-radius: 18px;
+      color: #354d38;
+      background: #fff;
+      box-shadow: 0 5px 0 #405d48;
+      font-size: clamp(.85rem, 2vw, 1.15rem);
+      font-weight: 950;
+      transform: rotate(4deg);
+    }
+    .palace-art::after {
+      position: absolute;
+      bottom: -12px;
+      left: 18px;
+      width: 18px;
+      height: 18px;
+      border-right: 3px solid #5b765b;
+      border-bottom: 3px solid #5b765b;
+      background: white;
+      content: "";
+      transform: rotate(45deg);
+    }
+    .food-egg {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: #1c2a238c;
+      backdrop-filter: blur(5px);
+    }
+    .food-egg.is-visible { display: grid; }
+    .food-egg-card {
+      position: relative;
+      width: min(440px, 100%);
+      padding: 26px 26px 22px;
+      border: 3px solid #fff;
+      border-radius: 28px;
+      background: #fffdf2;
+      box-shadow: 0 18px 60px #10201566;
+      text-align: center;
+    }
+    .food-egg-close {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      width: 36px;
+      height: 36px;
+      border: 1px solid #dfe7dc;
+      border-radius: 50%;
+      color: #405d48;
+      background: white;
+      font-size: 1.3rem;
+      font-weight: 900;
+    }
+    .food-egg-kicker { color: #687566; font-size: .73rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+    .food-egg-card h2 { margin: 7px 35px 0; color: #26372e; font-size: 1.6rem; }
+    .food-splash {
+      position: relative;
+      display: grid;
+      width: 190px;
+      height: 190px;
+      margin: 10px auto;
+      place-items: center;
+      isolation: isolate;
+    }
+    .food-splash::before {
+      position: absolute;
+      z-index: -1;
+      inset: 8px;
+      border: 5px solid #fff;
+      border-radius: 46% 54% 60% 40% / 42% 42% 58% 58%;
+      background: #d8e6d1;
+      box-shadow: 0 5px 0 #8ba27e;
+      content: "";
+      transform: rotate(-12deg);
+    }
+    .food-splash::after {
+      position: absolute;
+      z-index: -1;
+      top: 23px;
+      right: -2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #e8c86f;
+      box-shadow: -155px 38px 0 -3px #e8c86f, -23px 143px 0 -5px #8ba27e, 132px 119px 0 -2px #8ba27e;
+      content: "";
+      opacity: 0;
+    }
+    .food-splash-emoji { display: block; font-size: 7.2rem; filter: drop-shadow(0 8px 3px #41372d44); }
+    .food-splash.is-flinging .food-splash-emoji { animation: food-fling .78s cubic-bezier(.15,.8,.25,1.25) both; }
+    .food-splash.is-flinging::before { animation: splash-pop .48s .48s cubic-bezier(.15,.8,.25,1.2) both; }
+    .food-splash.is-flinging::after { animation: droplets .4s .62s ease-out both; }
+    .food-egg-fact { margin: 8px auto 0; max-width: 34ch; color: #405045; font-size: 1rem; line-height: 1.5; }
+    .food-egg-hint { margin: 13px 0 0; color: #758073; font-size: .75rem; }
+    .food-egg-points { display: inline-block; margin-top: 9px; padding: 6px 11px; border-radius: 999px; color: #69501c; background: #f7edc9; font-size: .83rem; font-weight: 950; }
+    @keyframes food-fling {
+      0% { opacity: 0; transform: translate(75vw, -55vh) rotate(240deg) scale(.08); }
+      60% { opacity: 1; transform: translate(-5px, 9px) rotate(-12deg) scale(1.16); }
+      78% { transform: translate(0, -4px) rotate(5deg) scale(.94); }
+      100% { opacity: 1; transform: translate(0, 0) rotate(0) scale(1); }
+    }
+    @keyframes splash-pop {
+      from { opacity: .2; transform: scale(.2) rotate(-12deg); }
+      to { opacity: 1; transform: scale(1) rotate(0); }
+    }
+    @keyframes droplets {
+      from { opacity: 0; transform: scale(.3); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 34px 0 14px;
+    }
+    .section-heading h2 { margin: 0; font-size: 1.45rem; letter-spacing: -.03em; }
+    .section-heading p { margin: 0; color: var(--muted); font-size: .9rem; }
+    .game-columns { display: grid; grid-template-columns: minmax(0, 1fr) 315px; align-items: start; gap: 20px; }
+    .leaderboard-column { min-width: 0; }
+    .daily-menu-panel {
+      position: sticky;
+      top: 16px;
+      padding: 18px;
+      border: 1px solid #dfe7dc;
+      border-radius: 22px;
+      background: #fffef9;
+      box-shadow: 0 8px 26px #253c2b12;
+    }
+    .daily-menu-panel h2 { margin: 5px 0; font-size: 1.25rem; }
+    .daily-menu-panel p { margin: 5px 0 12px; color: var(--muted); font-size: .82rem; line-height: 1.45; }
+    .menu-school { color: #405d48; font-size: .72rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+    .menu-date { color: var(--muted); font-size: .8rem; font-weight: 750; }
+    .menu-web { position: relative; width: 100%; aspect-ratio: 1; margin: 10px auto 16px; }
+    .menu-web svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .web-node {
+      position: absolute;
+      display: grid;
+      min-width: 58px;
+      min-height: 34px;
+      max-width: 93px;
+      place-items: center;
+      padding: 5px 7px;
+      border: 1px solid #b9c9b6;
+      border-radius: 12px;
+      color: #354d38;
+      background: #fffef9;
+      box-shadow: 0 2px 6px #26372e16;
+      font-size: .65rem;
+      font-weight: 850;
+      line-height: 1.12;
+      text-align: center;
+      overflow-wrap: anywhere;
+      transform: translate(-50%, -50%);
+    }
+    .web-center { left: 50%; top: 50%; width: 106px; height: 66px; border: 2px solid #667d5f; border-radius: 50%; background: #e6eddf; font-size: .72rem; }
+    .web-inner { min-width: 49px; min-height: 30px; border-color: #e1ca89; background: #fff7db; }
+    .web-outer { width: 88px; }
+    .web-outer.empty { color: #849080; border-style: dashed; background: #f9faf5; }
+    .option-0 { left: 50%; top: 5%; }
+    .option-1 { left: 84%; top: 23%; }
+    .option-2 { left: 86%; top: 70%; }
+    .option-3 { left: 50%; top: 95%; }
+    .option-4 { left: 14%; top: 70%; }
+    .option-5 { left: 16%; top: 23%; }
+    .inner-fruit { left: 50%; top: 30%; }
+    .inner-milk { left: 70%; top: 62%; }
+    .inner-veg { left: 30%; top: 62%; }
+    .menu-entry { display: grid; gap: 8px; }
+    .menu-entry label { color: #405d48; font-size: .73rem; font-weight: 850; }
+    .menu-entry input, .menu-entry textarea { width: 100%; padding: 9px 10px; border: 1px solid #dfe7dc; border-radius: 10px; color: var(--ink); background: white; font: inherit; font-size: .78rem; }
+    .menu-entry textarea { min-height: 66px; resize: vertical; }
+    .menu-link { display: inline-block; margin-top: 11px; color: #405d48; font-size: .78rem; font-weight: 850; }
+    .daily-quiz {
+      margin-top: 40px;
+      padding: clamp(20px, 4vw, 32px);
+      border: 1px solid #d8e1d3;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #fffdf2, #edf2e8);
+      box-shadow: 0 9px 25px #253c2b0d;
+    }
+    .daily-quiz h2 { margin: 6px 0; font-size: clamp(1.5rem, 4vw, 2rem); }
+    .quiz-status { display: flex; justify-content: space-between; gap: 12px; margin: 18px 0 10px; color: #405d48; font-size: .82rem; font-weight: 850; }
+    .quiz-question { margin: 14px 0; font-size: 1.05rem; font-weight: 850; line-height: 1.5; }
+    .quiz-answer-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px; }
+    .quiz-answer-form input { min-width: 0; padding: 11px 12px; border: 1px solid #d5dfd1; border-radius: 12px; color: var(--ink); background: #fffefb; font: inherit; }
+    .quiz-answer-form input:disabled { opacity: .75; }
+    .quiz-submit { margin-top: 11px; }
+    .quiz-next { margin: 11px 0 0 8px; }
+    .quiz-result { min-height: 1.5em; margin: 12px 0 0; color: #405d48; font-weight: 800; }
+    .ranking-tabs { display: flex; gap: 8px; margin: 0 0 14px; }
+    .ranking-tab {
+      padding: 9px 14px;
+      border: 1px solid #d5dfd1;
+      border-radius: 999px;
+      color: #405d48;
+      background: #fffef9;
+      font-weight: 850;
+    }
+    .ranking-tab[aria-pressed="true"] { border-color: #405d48; color: white; background: #405d48; }
+
+    .add-form {
+      display: flex;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #ffffffbd;
+    }
+    .add-form input {
+      min-width: 0;
+      flex: 1;
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      color: var(--ink);
+      background: white;
+    }
+    .add-form input:focus, .rating-slider:focus-visible, button:focus-visible {
+      outline: 3px solid #bca3f4;
+      outline-offset: 2px;
+    }
+    .primary-button {
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 11px;
+      color: white;
+      background: var(--purple);
+      font-weight: 850;
+    }
+
+    .rank-list { display: grid; gap: 11px; }
+    .lunch-card {
+      display: grid;
+      grid-template-columns: 46px 68px minmax(0, 1fr) 170px 72px;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 17px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--paper);
+      box-shadow: 0 5px 15px #30204c09;
+    }
+    .lunch-card.king-card { border: 2px solid #eac45c; background: #fffaf0; }
+    .food-avatar {
+      display: grid;
+      width: 66px;
+      height: 66px;
+      place-items: center;
+      overflow: hidden;
+      border: 2px solid #fff;
+      border-radius: 20px;
+      background: #e9efe5;
+      box-shadow: 0 2px 8px #253c2b20;
+    }
+    .food-avatar svg { display: block; width: 100%; height: 100%; }
+    .rank-number {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border-radius: 14px;
+      color: var(--purple);
+      background: #f1eaff;
+      font-size: 1.2rem;
+      font-weight: 950;
+    }
+    .king-card .rank-number { color: #71500b; background: #ffedb9; }
+    .dish-name { overflow-wrap: anywhere; font-weight: 850; }
+    .rank-title { margin-top: 4px; color: var(--muted); font-size: .8rem; font-weight: 750; }
+    .rating-controls { display: grid; gap: 7px; }
+    .rating-control { display: grid; grid-template-columns: 39px minmax(0, 1fr) 18px; align-items: center; gap: 4px; }
+    .rating-label { color: var(--muted); font-size: .63rem; font-weight: 850; }
+    .rating-value { color: var(--ink); font-size: .72rem; font-weight: 900; text-align: right; }
+    .rating-slider { width: 100%; accent-color: var(--purple); }
+    .score-stack { display: grid; justify-items: end; gap: 4px; }
+    .score-badge, .wellness-badge {
+      min-width: 67px;
+      padding: 6px 7px;
+      border-radius: 10px;
+      color: #405d48;
+      background: #e8efe5;
+      text-align: center;
+      font-size: .78rem;
+      font-weight: 950;
+      white-space: nowrap;
+    }
+    .wellness-badge { color: #765b25; background: #f7efd6; }
+    .skin-tip { margin: 5px 0 0; color: #687566; font-size: .72rem; line-height: 1.35; }
+    .skin-tip strong { color: #405d48; }
+    .empty-state {
+      padding: 28px;
+      border: 1px dashed #cab9e5;
+      border-radius: 18px;
+      color: var(--muted);
+      background: #ffffffaa;
+      text-align: center;
+    }
+    .note { margin: 17px 0 0; color: var(--muted); font-size: .8rem; text-align: center; }
+
+    @media (max-width: 650px) {
+      .page { width: min(100% - 22px, 540px); padding-top: 24px; }
+      .game-columns { grid-template-columns: 1fr; }
+      .daily-menu-panel { position: static; grid-row: 1; }
+      .palace { height: 350px; }
+      .palace-copy { top: 12px; width: calc(100% - 24px); padding: 8px 11px; }
+      .winner-character { bottom: 45px; }
+      .winner-food { font-size: 7rem; }
+      .palace-art { top: 55%; right: 5%; padding: 8px 10px; white-space: nowrap; transform: rotate(3deg); }
+      .section-heading { align-items: start; flex-direction: column; }
+      .ranking-tabs { flex-wrap: wrap; }
+      .lunch-card { grid-template-columns: 40px 54px minmax(0, 1fr) 61px; gap: 9px; padding: 12px; }
+      .rank-number { width: 40px; height: 40px; }
+      .food-avatar { width: 52px; height: 52px; border-radius: 16px; }
+      .rating-controls { grid-column: 3 / 5; grid-row: 2; }
+      .score-stack { grid-column: 4; grid-row: 1; }
+      .score-badge, .wellness-badge { min-width: 58px; padding: 5px 4px; font-size: .67rem; }
+      .quiz-status { align-items: flex-start; flex-direction: column; }
+      .quiz-answer-form { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">
+      <span class="eyebrow">Waukee Lunch Club · Erewhon-inspired</span>
+      <h1>Lunch Royal Rumble</h1>
+      <p class="intro">Rate the cafeteria lineup out of 10. The top-rated lunch gets a crown, a palace balcony, and its own cartoon red-carpet portrait.</p>
+    </header>
+
+    <section class="palace" aria-live="polite" aria-label="Lunch king's palace balcony">
+      <svg class="palace-scene" viewBox="0 0 1000 470" preserveAspectRatio="none" role="img" aria-label="A palace balcony with an olive tree, a fountain pool, and decorative gates">
+        <defs>
+          <linearGradient id="castleWall" x2="0" y2="1">
+            <stop stop-color="#fff0c8"/>
+            <stop offset="1" stop-color="#efbd72"/>
+          </linearGradient>
+          <linearGradient id="sandwich" x2="0" y2="1">
+            <stop stop-color="#ffe599"/>
+            <stop offset="1" stop-color="#edaa49"/>
+          </linearGradient>
+        </defs>
+        <circle cx="850" cy="92" r="42" fill="#ffe58c"/>
+        <g fill="#fff" opacity=".8">
+          <path d="M87 116c-25 0-28-32-3-36 8-29 48-25 51 3 26 1 27 33 0 33z"/>
+          <path d="M757 164c-20 0-23-25-3-29 7-22 38-20 41 2 21 1 22 27 0 27z"/>
+        </g>
+        <g fill="none" stroke="#65755d" stroke-width="7" stroke-linejoin="round">
+          <path d="M18 367v-80q0-26 28-26t28 26v80M926 367v-80q0-26 28-26t28 26v80"/>
+          <path d="M20 318h52m-52 25h52m854-25h52m-52 25h52"/>
+          <path d="M31 318v49m29-49v49m877-49v49m29-49v49"/>
+          <path d="M45 261v-18m0 0-8 9m8-9 8 9m907 9v-18m0 0-8 9m8-9 8 9"/>
+        </g>
+        <g stroke="#65755d" stroke-width="8" stroke-linejoin="round">
+          <path d="M142 202V105l42-51 42 51v97z" fill="#f3ce8e"/>
+          <path d="M127 107h114L184 40z" fill="#8d9a78"/>
+          <path d="M774 202V105l42-51 42 51v97z" fill="#f3ce8e"/>
+          <path d="M759 107h114l-57-67z" fill="#8d9a78"/>
+          <path d="M245 365V155l66-76h378l66 76v210z" fill="url(#castleWall)"/>
+          <path d="M296 172h408M311 213h378M300 298h400" fill="none" stroke="#d59d57" stroke-width="5"/>
+        </g>
+        <g fill="#899a7c" stroke="#596b55" stroke-width="5">
+          <path d="M165 143q19-39 38 0v59h-38z"/>
+          <path d="M797 143q19-39 38 0v59h-38z"/>
+          <path d="M378 185q24-54 48 0v52h-48z"/>
+          <path d="M578 185q24-54 48 0v52h-48z"/>
+        </g>
+        <g fill="#e1ae61" stroke="#65755d" stroke-width="6">
+          <path d="M408 365v-82q0-92 92-92t92 92v82z"/>
+          <path d="M0 369h1000v101H0z"/>
+          <path d="M0 382h1000M0 456h1000"/>
+          <path d="M46 382v74m82-74v74m82-74v74m82-74v74m82-74v74m82-74v74m82-74v74m82-74v74m82-74v74m82-74v74m82-74v74m82-74v74"/>
+        </g>
+        <g stroke="#6b4b36" stroke-width="13" stroke-linecap="round" fill="none">
+          <path d="M233 359q18-53 10-103t16-67m-20 75q-32-29-53-25m56-19q30-32 48-28"/>
+        </g>
+        <g fill="#74875f" stroke="#596b55" stroke-width="4">
+          <path d="M147 215q-32-29 0-57 12-36 54-22 36-31 63 5 38 3 31 39 22 34-16 51-9 33-46 26-36 23-61-4-36 11-43-20-35 0-32-18z"/>
+          <ellipse cx="166" cy="181" rx="24" ry="17"/>
+          <ellipse cx="211" cy="161" rx="25" ry="20"/>
+          <ellipse cx="250" cy="188" rx="27" ry="19"/>
+          <ellipse cx="188" cy="213" rx="26" ry="18"/>
+          <ellipse cx="238" cy="218" rx="28" ry="18"/>
+        </g>
+        <g fill="#657544">
+          <ellipse cx="172" cy="178" rx="5" ry="8" transform="rotate(-35 172 178)"/>
+          <ellipse cx="221" cy="155" rx="5" ry="8" transform="rotate(27 221 155)"/>
+          <ellipse cx="261" cy="189" rx="5" ry="8" transform="rotate(-30 261 189)"/>
+          <ellipse cx="198" cy="213" rx="5" ry="8" transform="rotate(32 198 213)"/>
+        </g>
+        <g>
+          <path d="M7 424q83-31 171 0t165 0v46H7z" fill="#71c7c0" stroke="#557a68" stroke-width="7"/>
+          <path d="M19 435q79-22 154 0t151 0" fill="none" stroke="#d6fff0" stroke-width="5"/>
+          <ellipse cx="147" cy="389" rx="60" ry="14" fill="#e8d2a4" stroke="#8e754b" stroke-width="6"/>
+          <path d="M119 388v-25h56v25m-39-25v-20h23v20" fill="#d8c28e" stroke="#8e754b" stroke-width="6"/>
+          <path d="M130 343q-24-25-12-47m29 47q1-35 20-50m-20 50q30-25 36-44" fill="none" stroke="#67bfc0" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="118" cy="294" r="5" fill="#9ce6de"/>
+          <circle cx="179" cy="291" r="5" fill="#9ce6de"/>
+        </g>
+        <path d="M8 368h984" stroke="#fff0be" stroke-width="8"/>
+      </svg>
+      <div class="winner-character" id="winner-character" role="img" aria-label="Pepperoni pizza, crowned lunch king">
+        <span class="winner-crown" aria-hidden="true">👑</span>
+        <span class="winner-food" id="winner-food" aria-hidden="true">🍕</span>
+      </div>
+      <div class="palace-copy">
+        <div class="palace-label" id="palace-label">The royal balcony · taste champion</div>
+        <h2 id="king-name">No lunch has the crown yet</h2>
+        <p id="king-score">Add a lunch below to start the rankings.</p>
+      </div>
+      <div class="palace-art" aria-hidden="true">“I am the best!”</div>
+    </section>
+
+    <div class="game-columns">
+      <div class="leaderboard-column">
+    <section aria-labelledby="add-title">
+      <div class="section-heading">
+        <h2 id="add-title">Add a lunch to the kingdom</h2>
+        <p>Use today's menu, or add your favorites.</p>
+      </div>
+      <form class="add-form" id="add-form">
+        <label for="lunch-input" hidden>Lunch name</label>
+        <input id="lunch-input" name="lunch" maxlength="60" placeholder="Type a lunch name..." required>
+        <button class="primary-button" type="submit">＋ Add lunch</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="rank-title">
+      <div class="section-heading">
+        <h2 id="rank-title">The lunch leaderboard</h2>
+        <p>Rate flavor and better-for-you options separately.</p>
+      </div>
+      <div class="ranking-tabs" role="group" aria-label="Choose leaderboard">
+        <button class="ranking-tab" id="taste-mode" type="button" aria-pressed="true">👑 Taste ranking</button>
+        <button class="ranking-tab" id="wellness-mode" type="button" aria-pressed="false">🌿 Better-for-you ranking</button>
+      </div>
+      <p class="note" id="ranking-description">Taste ranking: score each lunch from 0 to 10.</p>
+      <div class="rank-list" id="rank-list" aria-live="polite"></div>
+      <p class="note">The 20 lunch examples and wellness scores are playful estimates, not a verified live SchoolCafe menu or nutrition analysis. “Skin-support” notes use general nutrient language, not dermatology advice. Suggested glow-up ingredients are food add-ins.</p>
+    </section>
+      </div>
+
+      <aside class="daily-menu-panel" aria-labelledby="daily-menu-title">
+        <div class="menu-school">Waukee High School · Grade 11 · Lunch</div>
+        <h2 id="daily-menu-title">Today's lunch web</h2>
+        <div class="menu-date" id="menu-date"></div>
+        <p>Daily main lunch sits in the middle; available choices go around it. Fruit, milk, and vegetables are inner-ring meal components.</p>
+        <div class="menu-web" role="img" aria-label="Daily lunch web graph">
+          <svg viewBox="0 0 360 360" aria-hidden="true">
+            <circle cx="180" cy="180" r="52" fill="none" stroke="#d7c88e" stroke-width="2"/>
+            <circle cx="180" cy="180" r="132" fill="none" stroke="#9eaf96" stroke-width="2"/>
+            <circle cx="180" cy="180" r="89" fill="none" stroke="#d8e1d3" stroke-width="1.5" stroke-dasharray="4 5"/>
+            <g stroke="#b8c8b3" stroke-width="1.5">
+              <path d="M180 180 180 12M180 180 326 96M180 180 326 264M180 180 180 348M180 180 34 264M180 180 34 96"/>
+              <path d="M180 48 294 114 294 246 180 312 66 246 66 114Z"/>
+              <path d="M180 92 256 136 256 224 180 268 104 224 104 136Z"/>
+            </g>
+            <g fill="#e1eadc" stroke="#9eaf96" stroke-width="2">
+              <circle cx="180" cy="12" r="5"/><circle cx="326" cy="96" r="5"/>
+              <circle cx="326" cy="264" r="5"/><circle cx="180" cy="348" r="5"/>
+              <circle cx="34" cy="264" r="5"/><circle cx="34" cy="96" r="5"/>
+            </g>
+          </svg>
+          <span class="web-node web-center" id="daily-main-node">Add today's main lunch</span>
+          <span class="web-node web-inner inner-fruit">🍎 Fruit</span>
+          <span class="web-node web-inner inner-milk">🥛 Milk</span>
+          <span class="web-node web-inner inner-veg">🥦 Vegetables</span>
+          <span class="web-node web-outer option-0 empty" id="daily-option-0">Daily option</span>
+          <span class="web-node web-outer option-1 empty" id="daily-option-1">Daily option</span>
+          <span class="web-node web-outer option-2 empty" id="daily-option-2">Daily option</span>
+          <span class="web-node web-outer option-3 empty" id="daily-option-3">Daily option</span>
+          <span class="web-node web-outer option-4 empty" id="daily-option-4">Daily option</span>
+          <span class="web-node web-outer option-5 empty" id="daily-option-5">Daily option</span>
+        </div>
+        <p id="menu-source-note">Today's SchoolCafe items haven't been loaded into the graph yet. After selecting Guest → Waukee High School → Grade 11 → Lunch, enter the listed items below.</p>
+        <form class="menu-entry" id="daily-menu-form">
+          <label for="daily-main-input">Main lunch</label>
+          <input id="daily-main-input" maxlength="80" placeholder="Today's main lunch">
+          <label for="daily-options-input">Other available lunch choices (comma-separated)</label>
+          <textarea id="daily-options-input" placeholder="Paste the other choices shown for today"></textarea>
+          <button class="primary-button" type="submit">Update lunch web</button>
+        </form>
+        <a class="menu-link" href="https://www.schoolcafe.com/menus/0" target="_blank" rel="noopener noreferrer">Open today's SchoolCafe menu ↗</a>
+      </aside>
+    </div>
+
+    <section class="daily-quiz" aria-labelledby="daily-quiz-title">
+      <div class="menu-school">Four free-response food questions · new round daily</div>
+      <h2 id="daily-quiz-title">Daily Lunch Krillion</h2>
+      <p class="note">Name any food that fits each clue. Rarer answers earn more points; you have 20 seconds per answer.</p>
+      <div class="quiz-status">
+        <span id="quiz-progress"></span>
+        <span id="quiz-tier"></span>
+        <span id="quiz-timer" aria-live="polite"></span>
+      </div>
+      <p class="quiz-question" id="quiz-question"></p>
+      <form class="quiz-answer-form" id="quiz-answer-form">
+        <input id="quiz-answer" type="text" autocomplete="off" aria-label="Type your answer" placeholder="Type your answer">
+        <button class="primary-button quiz-submit" id="quiz-submit" type="submit">Lock in answer</button>
+      </form>
+      <button class="primary-button quiz-next" id="quiz-next" type="button" hidden>Next question</button>
+      <p class="quiz-result" id="quiz-result" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <div class="food-egg" id="food-egg" role="dialog" aria-modal="true" aria-labelledby="food-egg-title" aria-hidden="true">
+    <div class="food-egg-card">
+      <button class="food-egg-close" id="food-egg-close" type="button" aria-label="Close food fact">×</button>
+      <div class="food-egg-kicker">Secret lunch break</div>
+      <h2 id="food-egg-title">A surprise food fact!</h2>
+      <div class="food-splash" id="food-splash" aria-hidden="true">
+        <span class="food-splash-emoji" id="food-splash-emoji">🍓</span>
+      </div>
+      <p class="food-egg-fact" id="food-egg-fact"></p>
+      <div class="food-egg-points" id="food-egg-points"></div>
+      <p class="food-egg-hint">Press Esc or tap × to get back to the rankings.</p>
+    </div>
+  </div>
+
+  <script>
+    const starterLunches = [
+      { name: "Pepperoni pizza", rating: 10, health: 5, emoji: "🍕", skinTerm: "Antioxidant support", glowUp: "Add spinach and a fruit cup." },
+      { name: "Cheese pizza", rating: 9, health: 5, emoji: "🍕", skinTerm: "Colorful-plant support", glowUp: "Add mushrooms, peppers, and fruit." },
+      { name: "Chicken nuggets", rating: 9, health: 5, emoji: "🍗", skinTerm: "Hydration support", glowUp: "Add carrot sticks and water-rich fruit." },
+      { name: "Crispy chicken sandwich", rating: 8, health: 6, emoji: "🥪", skinTerm: "Barrier-nutrient support", glowUp: "Add lettuce, tomato, and a whole-grain bun." },
+      { name: "Walking taco", rating: 9, health: 7, emoji: "🌮", skinTerm: "Fiber + antioxidant support", glowUp: "Add beans, lettuce, salsa, and avocado." },
+      { name: "Beef taco", rating: 8, health: 7, emoji: "🌮", skinTerm: "Colorful-plant support", glowUp: "Add black beans, tomato, and shredded lettuce." },
+      { name: "Cheeseburger", rating: 9, health: 5, emoji: "🍔", skinTerm: "Antioxidant support", glowUp: "Add tomato, lettuce, and a side of fruit." },
+      { name: "Hot dog", rating: 7, health: 4, emoji: "🌭", skinTerm: "Fiber support", glowUp: "Pair with beans or a vegetable side." },
+      { name: "Macaroni and cheese", rating: 9, health: 5, emoji: "🧀", skinTerm: "Colorful-plant support", glowUp: "Stir in peas or broccoli; add fruit." },
+      { name: "Spaghetti with meat sauce", rating: 7, health: 6, emoji: "🍝", skinTerm: "Antioxidant support", glowUp: "Try whole-grain pasta and add spinach." },
+      { name: "Chicken Alfredo", rating: 8, health: 6, emoji: "🍝", skinTerm: "Fiber + plant support", glowUp: "Add peas or broccoli and a whole-grain side." },
+      { name: "Grilled cheese", rating: 8, health: 5, emoji: "🥪", skinTerm: "Colorful-plant support", glowUp: "Choose whole-grain bread and add tomato soup." },
+      { name: "Fish sticks", rating: 6, health: 6, emoji: "🐟", skinTerm: "Balanced-plate support", glowUp: "Add cabbage slaw and a whole-grain side." },
+      { name: "Popcorn chicken", rating: 9, health: 5, emoji: "🍗", skinTerm: "Hydration support", glowUp: "Pair with leafy greens and fresh fruit." },
+      { name: "BBQ pulled pork sandwich", rating: 8, health: 6, emoji: "🥪", skinTerm: "Fiber support", glowUp: "Add cabbage slaw and choose a whole-grain bun." },
+      { name: "French toast sticks", rating: 7, health: 5, emoji: "🍞", skinTerm: "Antioxidant support", glowUp: "Top with berries and add plain yogurt." },
+      { name: "Pancakes and sausage", rating: 8, health: 5, emoji: "🥞", skinTerm: "Balanced-plate support", glowUp: "Add berries and an egg or yogurt." },
+      { name: "Turkey and cheese sub", rating: 7, health: 7, emoji: "🥖", skinTerm: "Fiber + plant support", glowUp: "Add spinach and tomato; choose whole-grain bread." },
+      { name: "Chicken fajita", rating: 8, health: 7, emoji: "🌯", skinTerm: "Colorful-plant support", glowUp: "Add peppers, beans, and a whole-grain tortilla." },
+      { name: "Baked potato bar", rating: 6, health: 8, emoji: "🥔", skinTerm: "Barrier-nutrient support", glowUp: "Top with beans and broccoli; add plain yogurt." }
+    ];
+
+    const portraitLooks = [
+      { bg: "#dce9dc", skin: "#e6b893", hair: "#432b25", style: 0, glam: "💫" },
+      { bg: "#f7e6d7", skin: "#b97653", hair: "#251e25", style: 1, glam: "✦" },
+      { bg: "#e5e9d8", skin: "#f0c49f", hair: "#684332", style: 2, glam: "✧" },
+      { bg: "#f6e2e4", skin: "#d79b78", hair: "#28212e", style: 3, glam: "✦" },
+      { bg: "#e6e2f0", skin: "#f3c7a8", hair: "#744b31", style: 1, glam: "💫" },
+      { bg: "#f3e7c9", skin: "#a96c50", hair: "#1f222b", style: 2, glam: "✧" },
+      { bg: "#d9e8e7", skin: "#e8b38f", hair: "#34251f", style: 3, glam: "✦" },
+      { bg: "#eee2d8", skin: "#c68865", hair: "#54352d", style: 0, glam: "💫" },
+      { bg: "#e3e9d6", skin: "#f0c5a5", hair: "#403239", style: 2, glam: "✧" },
+      { bg: "#f6e4d7", skin: "#ad735b", hair: "#241e24", style: 1, glam: "✦" },
+      { bg: "#e2e6ef", skin: "#e2ad87", hair: "#624331", style: 3, glam: "💫" },
+      { bg: "#e2ecdc", skin: "#f0c8aa", hair: "#37242b", style: 0, glam: "✧" },
+      { bg: "#f4e3df", skin: "#ba7e60", hair: "#3d2927", style: 2, glam: "✦" },
+      { bg: "#e8e4d4", skin: "#ecc09e", hair: "#26242a", style: 1, glam: "💫" },
+      { bg: "#e0e9e5", skin: "#9e694d", hair: "#211c22", style: 3, glam: "✧" },
+      { bg: "#f3e4c9", skin: "#edbd98", hair: "#68452d", style: 0, glam: "✦" },
+      { bg: "#e6e1ef", skin: "#c48465", hair: "#312127", style: 2, glam: "💫" },
+      { bg: "#e4eadc", skin: "#f0c9a8", hair: "#45312a", style: 1, glam: "✧" },
+      { bg: "#f4e3e7", skin: "#b97858", hair: "#251f27", style: 3, glam: "✦" },
+      { bg: "#e5e9d8", skin: "#dfaa86", hair: "#51352d", style: 0, glam: "💫" }
+    ];
+
+    const hairStyles = [
+      "M25 47Q19 10 50 12Q82 13 75 49L69 35Q61 28 54 23Q44 34 29 36Z",
+      "M24 49Q19 8 51 12Q81 13 76 48L69 39Q68 57 77 63L69 66L65 43Q53 36 49 25Q42 40 29 42L30 64L22 60Z",
+      "M23 45L19 27L32 32L35 14L47 28L57 11L62 30L77 20L73 48L68 38Q55 29 49 26Q42 37 29 39Z",
+      "M24 49Q18 14 49 12Q83 12 77 52Q70 36 58 31Q47 41 30 39Z"
+    ];
+
+    let lunches = starterLunches.map((lunch, order) => ({ ...lunch, id: order, order, profile: order }));
+    let nextId = lunches.length;
+    let activeRanking = "taste";
+    const rankList = document.querySelector("#rank-list");
+    const kingName = document.querySelector("#king-name");
+    const kingScore = document.querySelector("#king-score");
+    const winnerFood = document.querySelector("#winner-food");
+    const winnerCharacter = document.querySelector("#winner-character");
+    const palaceLabel = document.querySelector("#palace-label");
+    const rankingDescription = document.querySelector("#ranking-description");
+
+    function titleFor(rank) {
+      if (rank === 1) return activeRanking === "taste" ? "👑 King of the Cafeteria" : "🌿 Wellness King";
+      if (rank <= 3) return activeRanking === "taste" ? "🏛️ Royal Minister" : "🥑 Wellness Minister";
+      if (rank <= 6) return activeRanking === "taste" ? "💼 Lunch CEO" : "🍋 Wellness CEO";
+      return "🙂 Cafeteria Citizen";
+    }
+
+    function foodArtSvg(lunch) {
+      const foodName = lunch.name.toLowerCase();
+      if (foodName === "cheese pizza") {
+        return `<svg viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M15 24Q50 8 86 23L61 81Q55 95 48 82Z" fill="#bd7137" stroke="#704222" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M20 26Q50 14 80 25L58 77Q54 85 50 78Z" fill="#ffd95e" stroke="#e5aa37" stroke-width="2"/>
+          <path d="M22 29Q49 18 76 27" fill="none" stroke="#fff1a7" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="42" cy="50" r="3" fill="#47362b"/><circle cx="57" cy="50" r="3" fill="#47362b"/>
+          <path d="M43 61q7 8 14 0" fill="none" stroke="#9c4938" stroke-width="3" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (foodName === "chicken nuggets") {
+        return `<svg viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M19 56Q12 48 20 40q2-12 17-11 7-14 22-6 15-6 23 8 14 6 8 19 9 12-3 20-2 14-17 14-9 10-22 3-13 7-22-4-15-1-17-13-10-5-3-14Z" fill="#e9a83f" stroke="#8f5427" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M24 42q5-7 12-6m25-8q6-3 10 2m4 36q5-1 8-5M31 67q3 4 7 3" fill="none" stroke="#f8d47d" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="42" cy="49" r="3" fill="#49352b"/><circle cx="58" cy="49" r="3" fill="#49352b"/>
+          <path d="M44 60q6 7 12 0" fill="none" stroke="#9c4938" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="27" cy="54" r="2" fill="#9e612b"/><circle cx="71" cy="38" r="2" fill="#9e612b"/>
+        </svg>`;
+      }
+      return null;
+    }
+
+    function profilePicture(lunch) {
+      const look = portraitLooks[lunch.profile % portraitLooks.length];
+      const hair = hairStyles[look.style];
+      const foodImage = foodArtSvg(lunch) || lunch.emoji || "🍽️";
+      return `<svg viewBox="0 0 100 100" aria-hidden="true">
+        <rect width="100" height="100" rx="22" fill="${look.bg}"/>
+        <path d="M13 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM83 13l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#c69a54"/>
+        <path d="${hair}" fill="${look.hair}"/>
+        <ellipse cx="50" cy="50" rx="22" ry="27" fill="${look.skin}" stroke="#49352d" stroke-width="2"/>
+        <path d="M39 51q4-3 8 0m7 0q4-3 8 0" fill="none" stroke="#382d2a" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M45 64q5 5 11 0" fill="none" stroke="#9e4f53" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="36" cy="59" r="3" fill="#e88e83" opacity=".65"/><circle cx="64" cy="59" r="3" fill="#e88e83" opacity=".65"/>
+        <path d="M27 48h17l-2 8H30zm29 0h17l-2 8H58zM44 51h12" fill="#283a32" stroke="#f8f4e8" stroke-width="1.5"/>
+        <circle cx="72" cy="76" r="17" fill="#fffdf5" stroke="#c7a45d" stroke-width="2"/>
+        ${foodImage.startsWith("<svg") ? `<svg x="57" y="61" width="30" height="30" viewBox="0 0 100 100">${foodImage.slice(foodImage.indexOf(">") + 1, foodImage.lastIndexOf("</svg>"))}</svg>` : `<text x="72" y="83" text-anchor="middle" font-size="21">${foodImage}</text>`}
+        <text x="15" y="84" font-size="13" fill="#fff8d8">${look.glam}</text>
+      </svg>`;
+    }
+
+    function render() {
+      const ranked = [...lunches].sort((a, b) => {
+        const primary = activeRanking === "taste" ? b.rating - a.rating : b.health - a.health;
+        const secondary = activeRanking === "taste" ? b.health - a.health : b.rating - a.rating;
+        return primary || secondary || a.order - b.order;
+      });
+      const king = ranked[0];
+      kingName.textContent = king ? king.name : "No lunch has the crown yet";
+      palaceLabel.textContent = activeRanking === "taste" ? "The royal balcony · taste champion" : "The royal balcony · wellness champion";
+      kingScore.textContent = king
+        ? activeRanking === "taste"
+          ? `Taste rating: ${king.rating} / 10`
+          : `Better-for-you estimate: ${king.health} / 10`
+        : "Add a lunch below to start the rankings.";
+      rankingDescription.textContent = activeRanking === "taste"
+        ? "Taste ranking: score each lunch from 0 to 10."
+        : "Better-for-you ranking: compare playful wellness estimates out of 10.";
+      const winnerArt = king && foodArtSvg(king);
+      if (winnerArt) {
+        winnerFood.innerHTML = winnerArt;
+      } else {
+        winnerFood.textContent = king ? king.emoji : "🍽️";
+      }
+      winnerCharacter.setAttribute("aria-label", king ? `${king.name}, crowned ${activeRanking === "taste" ? "taste" : "wellness"} champion` : "No crowned lunch yet");
+
+      if (!ranked.length) {
+        rankList.innerHTML = '<div class="empty-state">The kingdom is empty. Add a lunch to crown a new king!</div>';
+        return;
+      }
+
+      rankList.replaceChildren(...ranked.map((lunch, index) => {
+        const rank = index + 1;
+        const card = document.createElement("article");
+        card.className = `lunch-card${rank === 1 ? " king-card" : ""}`;
+
+        const number = document.createElement("div");
+        number.className = "rank-number";
+        number.textContent = rank === 1 ? "👑" : `#${rank}`;
+        number.setAttribute("aria-label", `Rank ${rank}`);
+
+        const portrait = document.createElement("div");
+        portrait.className = "food-avatar";
+        portrait.setAttribute("role", "img");
+        portrait.setAttribute("aria-label", `${lunch.name} cartoon portrait`);
+        portrait.innerHTML = profilePicture(lunch);
+
+        const details = document.createElement("div");
+        const name = document.createElement("div");
+        name.className = "dish-name";
+        name.textContent = lunch.name;
+        const title = document.createElement("div");
+        title.className = "rank-title";
+        title.textContent = titleFor(rank);
+        const skinTip = document.createElement("p");
+        skinTip.className = "skin-tip";
+        const skinLabel = document.createElement("strong");
+        skinLabel.textContent = `${lunch.skinTerm}: `;
+        skinTip.append(skinLabel, document.createTextNode(`Food glow-up: ${lunch.glowUp}`));
+        details.append(name, title, skinTip);
+
+        const controls = document.createElement("div");
+        controls.className = "rating-controls";
+        for (const [key, labelText] of [["rating", "TASTE"], ["health", "WELLNESS"]]) {
+          const control = document.createElement("label");
+          control.className = "rating-control";
+          const label = document.createElement("span");
+          label.className = "rating-label";
+          label.textContent = labelText;
+          const slider = document.createElement("input");
+          slider.className = "rating-slider";
+          slider.type = "range";
+          slider.min = "0";
+          slider.max = "10";
+          slider.step = "1";
+          slider.value = lunch[key];
+          slider.setAttribute("aria-label", `Rate ${lunch.name} ${labelText.toLowerCase()} out of 10`);
+          const value = document.createElement("span");
+          value.className = "rating-value";
+          value.textContent = lunch[key];
+          slider.addEventListener("change", () => {
+            lunch[key] = Number(slider.value);
+            render();
+          });
+          control.append(label, slider, value);
+          controls.append(control);
+        }
+
+        const scores = document.createElement("div");
+        scores.className = "score-stack";
+        const tasteScore = document.createElement("div");
+        tasteScore.className = "score-badge";
+        tasteScore.textContent = `Taste ${lunch.rating}`;
+        tasteScore.setAttribute("aria-label", `Taste rating: ${lunch.rating} out of 10`);
+        const healthScore = document.createElement("div");
+        healthScore.className = "wellness-badge";
+        healthScore.textContent = `Well ${lunch.health}`;
+        healthScore.setAttribute("aria-label", `Wellness estimate: ${lunch.health} out of 10`);
+        scores.append(tasteScore, healthScore);
+        card.append(number, portrait, details, controls, scores);
+        return card;
+      }));
+    }
+
+    document.querySelector("#taste-mode").addEventListener("click", () => {
+      activeRanking = "taste";
+      document.querySelector("#taste-mode").setAttribute("aria-pressed", "true");
+      document.querySelector("#wellness-mode").setAttribute("aria-pressed", "false");
+      render();
+    });
+
+    document.querySelector("#wellness-mode").addEventListener("click", () => {
+      activeRanking = "health";
+      document.querySelector("#taste-mode").setAttribute("aria-pressed", "false");
+      document.querySelector("#wellness-mode").setAttribute("aria-pressed", "true");
+      render();
+    });
+
+    document.querySelector("#add-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const input = document.querySelector("#lunch-input");
+      const name = input.value.trim();
+      if (!name) return;
+      lunches.push({
+        id: nextId,
+        order: nextId,
+        profile: nextId,
+        name,
+        rating: 5,
+        health: 5,
+        emoji: "🍽️",
+        skinTerm: "Balanced-plate support",
+        glowUp: "Add colorful vegetables and fruit."
+      });
+      nextId += 1;
+      input.value = "";
+      render();
+      input.focus();
+    });
+
+    const foodFacts = [
+      { name: "Tomato", emoji: "🍅", fact: "Botanically, a tomato is a fruit because it develops from a flower and contains seeds.", rarity: "Common", points: 10, question: "Botanically, what kind of plant part is a tomato?", answer: "A fruit" },
+      { name: "Peanut", emoji: "🥜", fact: "Peanuts are legumes, and their pods develop underground.", rarity: "Uncommon", points: 20, question: "What plant family does a peanut belong to?", answer: "Legume" },
+      { name: "Pineapple", emoji: "🍍", fact: "A pineapple is a multiple fruit: many individual flowers grow together into one fruit.", rarity: "Rare", points: 35, question: "How does one pineapple form?", answer: "Many flowers fuse together" },
+      { name: "Strawberry", emoji: "🍓", fact: "The tiny specks on a strawberry are achenes; each achene is a tiny fruit that contains a seed.", rarity: "Very rare", points: 60, question: "What are the tiny outside specks on a strawberry called?", answer: "Achenes" },
+      { name: "Banana", emoji: "🍌", fact: "Botanically, bananas are berries, even though strawberries are not true berries.", rarity: "Rare", points: 35, question: "Botanically, which familiar fruit is a berry?", answer: "Banana" },
+      { name: "Broccoli", emoji: "🥦", fact: "A broccoli crown is made of unopened flower buds packed closely together.", rarity: "Uncommon", points: 20, question: "What are the tight green florets on broccoli?", answer: "Unopened flower buds" },
+      { name: "Popcorn", emoji: "🍿", fact: "Water inside a popcorn kernel turns to steam; pressure builds until the hull splits.", rarity: "Uncommon", points: 20, question: "What builds pressure inside a popcorn kernel?", answer: "Steam from its water" },
+      { name: "Cranberry", emoji: "🍒", fact: "Cranberries have air pockets that help many of them float in water.", rarity: "Rare", points: 35, question: "What helps cranberries float during wet harvesting?", answer: "Air pockets" },
+      { name: "Saffron", emoji: "🌺", fact: "Saffron threads are the dried stigmas of a crocus flower, picked by hand.", rarity: "Legendary", points: 100, question: "Which part of a crocus becomes saffron threads?", answer: "Dried stigmas" },
+      { name: "Vanilla", emoji: "🍦", fact: "Vanilla comes from the fruit pods of orchids; the familiar black specks are tiny seeds.", rarity: "Very rare", points: 60, question: "What kind of plant produces vanilla pods?", answer: "An orchid" },
+      { name: "Cinnamon", emoji: "🪵", fact: "Cinnamon spice is made from the inner bark of trees in the Cinnamomum genus.", rarity: "Uncommon", points: 20, question: "Which part of a cinnamon tree is used as the spice?", answer: "Inner bark" },
+      { name: "Clove", emoji: "🌸", fact: "A clove is the dried, unopened flower bud of a tropical evergreen tree.", rarity: "Rare", points: 35, question: "What part of the clove tree is the spice?", answer: "An unopened flower bud" },
+      { name: "Capers", emoji: "🫒", fact: "Capers are pickled, unopened flower buds of the caper bush.", rarity: "Rare", points: 35, question: "What part of the caper bush is pickled as capers?", answer: "Unopened flower buds" },
+      { name: "Artichoke", emoji: "🥬", fact: "The familiar edible artichoke is harvested as a large, immature flower bud.", rarity: "Uncommon", points: 20, question: "What is the edible artichoke harvested as?", answer: "An immature flower bud" },
+      { name: "Quinoa", emoji: "🌾", fact: "Quinoa is a seed used like a grain, so it is often called a pseudocereal.", rarity: "Rare", points: 35, question: "Botanically, what is quinoa?", answer: "A seed used like a grain" },
+      { name: "Buckwheat", emoji: "🌾", fact: "Despite its name, buckwheat is not a type of wheat; it is a seed from a different plant family.", rarity: "Uncommon", points: 20, question: "Is buckwheat a type of wheat?", answer: "No, it is a different plant" },
+      { name: "Nutmeg", emoji: "🧂", fact: "Mace is the lacy covering, called an aril, around the nutmeg seed.", rarity: "Very rare", points: 60, question: "What is mace in relation to nutmeg?", answer: "The seed's lacy aril" },
+      { name: "Ginger", emoji: "🫚", fact: "The ginger we cook with is a rhizome, an underground stem that can grow new shoots.", rarity: "Uncommon", points: 20, question: "What kind of plant structure is culinary ginger?", answer: "A rhizome" },
+      { name: "Turmeric", emoji: "🟠", fact: "Turmeric spice comes from the bright orange underground rhizome of its plant.", rarity: "Uncommon", points: 20, question: "Which plant structure supplies turmeric spice?", answer: "An underground rhizome" },
+      { name: "Edamame", emoji: "🫛", fact: "Edamame are soybeans harvested while the pods are still green and immature.", rarity: "Uncommon", points: 20, question: "What bean is served as edamame?", answer: "Immature soybeans" },
+      { name: "Tofu", emoji: "🧈", fact: "Tofu is made by coagulating soy milk and pressing the curds into blocks.", rarity: "Rare", points: 35, question: "How is tofu's firm block formed?", answer: "Coagulated soy milk is pressed" },
+      { name: "Tempeh", emoji: "🍱", fact: "Tempeh is a fermented soybean food traditionally bound into a firm cake by a beneficial mold.", rarity: "Very rare", points: 60, question: "What process gives tempeh its characteristic cake?", answer: "Soybean fermentation" },
+      { name: "Miso", emoji: "🍲", fact: "Miso is a Japanese fermented paste, commonly made with soybeans and koji.", rarity: "Rare", points: 35, question: "What is koji in traditional miso-making?", answer: "A fermentation culture" },
+      { name: "Kimchi", emoji: "🥬", fact: "Many familiar kimchi styles ferment napa cabbage with seasonings.", rarity: "Uncommon", points: 20, question: "Which cabbage is commonly used in kimchi?", answer: "Napa cabbage" },
+      { name: "Sauerkraut", emoji: "🥬", fact: "Sauerkraut is made by fermenting shredded cabbage with salt.", rarity: "Uncommon", points: 20, question: "What vegetable is fermented to make sauerkraut?", answer: "Shredded cabbage" },
+      { name: "Yogurt", emoji: "🥛", fact: "Yogurt cultures turn some of milk's lactose into lactic acid during fermentation.", rarity: "Rare", points: 35, question: "What acid do yogurt cultures produce?", answer: "Lactic acid" },
+      { name: "Blue cheese", emoji: "🧀", fact: "The blue veins in many blue cheeses come from Penicillium cultures.", rarity: "Very rare", points: 60, question: "Which genus of mold creates blue veins in many blue cheeses?", answer: "Penicillium" },
+      { name: "Mozzarella", emoji: "🧀", fact: "Traditional mozzarella is a pasta filata cheese, made by stretching warm curds.", rarity: "Very rare", points: 60, question: "What does pasta filata describe in mozzarella-making?", answer: "Stretching warm curds" },
+      { name: "Matcha", emoji: "🍵", fact: "Matcha is finely powdered green tea; the tea plants are commonly shaded before harvest.", rarity: "Rare", points: 35, question: "What makes matcha different from steeped leaf tea?", answer: "The leaf is powdered and consumed" },
+      { name: "Tea", emoji: "🍃", fact: "Black, green, white, and oolong teas all come from the same species: Camellia sinensis.", rarity: "Uncommon", points: 20, question: "Which plant species provides traditional tea leaves?", answer: "Camellia sinensis" },
+      { name: "Espresso", emoji: "☕", fact: "Espresso is a brewing method that pushes hot water under pressure through finely ground coffee.", rarity: "Uncommon", points: 20, question: "What is forced through fine coffee grounds to make espresso?", answer: "Pressurized hot water" },
+      { name: "Decaf coffee", emoji: "☕", fact: "Decaffeinated coffee usually still contains a small amount of caffeine.", rarity: "Uncommon", points: 20, question: "Is decaffeinated coffee always completely caffeine-free?", answer: "No, it can contain a little caffeine" },
+      { name: "Sushi", emoji: "🍣", fact: "The defining ingredient of sushi is seasoned vinegared rice, not raw fish.", rarity: "Rare", points: 35, question: "What ingredient defines sushi?", answer: "Seasoned vinegared rice" },
+      { name: "Al dente pasta", emoji: "🍝", fact: "The Italian phrase al dente literally means “to the tooth,” describing pasta with a slight bite.", rarity: "Uncommon", points: 20, question: "What does al dente literally mean?", answer: "To the tooth" },
+      { name: "Croissant", emoji: "🥐", fact: "Croissants get their layers from lamination: folding butter between layers of dough.", rarity: "Rare", points: 35, question: "What pastry technique gives croissants their layers?", answer: "Lamination" },
+      { name: "Phyllo", emoji: "🥧", fact: "Phyllo pastry is built from very thin sheets layered together, often with fat brushed between them.", rarity: "Rare", points: 35, question: "What is distinctive about phyllo pastry sheets?", answer: "They are extremely thin" },
+      { name: "Sourdough", emoji: "🍞", fact: "A sourdough starter is a community of wild yeasts and lactic-acid bacteria.", rarity: "Very rare", points: 60, question: "Which two kinds of microbes live in a sourdough starter?", answer: "Wild yeasts and lactic-acid bacteria" },
+      { name: "Baking powder", emoji: "🧁", fact: "Baking powder contains both a bicarbonate base and a dry acid; baking soda needs an acid in the recipe.", rarity: "Rare", points: 35, question: "What extra ingredient does baking powder contain that plain baking soda does not?", answer: "A dry acid" },
+      { name: "Mayonnaise", emoji: "🥪", fact: "In classic mayonnaise, egg yolk helps keep oil and water mixed as an emulsion.", rarity: "Very rare", points: 60, question: "Which ingredient helps stabilize classic mayonnaise?", answer: "Egg yolk" },
+      { name: "Vinaigrette", emoji: "🥗", fact: "A shaken vinaigrette is usually a temporary emulsion; its oil and water phases separate again.", rarity: "Rare", points: 35, question: "What happens to a basic vinaigrette if it sits?", answer: "Its phases separate again" },
+      { name: "Pectin", emoji: "🍓", fact: "Pectin is a plant fiber that helps many jams and jellies set into a gel.", rarity: "Very rare", points: 60, question: "What plant-based substance helps jam set?", answer: "Pectin" },
+      { name: "Agar", emoji: "🍮", fact: "Agar is a gelling ingredient extracted from certain red algae.", rarity: "Very rare", points: 60, question: "Where does agar come from?", answer: "Certain red algae" },
+      { name: "Gelatin", emoji: "🍮", fact: "Gelatin is made from collagen, a protein found in animal connective tissues.", rarity: "Rare", points: 35, question: "Which protein is gelatin derived from?", answer: "Collagen" },
+      { name: "Cocoa butter", emoji: "🍫", fact: "Cocoa butter is the natural fat pressed from cacao beans.", rarity: "Uncommon", points: 20, question: "What is cocoa butter?", answer: "Fat from cacao beans" },
+      { name: "Chocolate bloom", emoji: "🍫", fact: "The pale bloom on chocolate is usually caused by fat or sugar crystals forming at the surface.", rarity: "Rare", points: 35, question: "What causes pale chocolate bloom?", answer: "Fat or sugar crystals" },
+      { name: "MSG", emoji: "🧂", fact: "MSG stands for monosodium glutamate, a seasoning that supplies glutamate's savory taste.", rarity: "Rare", points: 35, question: "What does MSG stand for?", answer: "Monosodium glutamate" },
+      { name: "Black pepper", emoji: "🌶️", fact: "Black peppercorns are dried fruits from the flowering vine Piper nigrum.", rarity: "Very rare", points: 60, question: "What are black peppercorns botanically?", answer: "Dried fruits" },
+      { name: "Mustard seed", emoji: "🌱", fact: "Crushing mustard seeds and adding water lets enzymes form pungent mustard compounds.", rarity: "Very rare", points: 60, question: "What activates pungent compounds in crushed mustard seed?", answer: "Adding water" },
+      { name: "Olive", emoji: "🫒", fact: "An olive is a drupe, a fruit with a fleshy outside and a hard pit surrounding its seed.", rarity: "Rare", points: 35, question: "What botanical fruit type is an olive?", answer: "A drupe" },
+      { name: "Cashew", emoji: "🥜", fact: "The cashew nut-like seed grows attached to the bottom of a swollen fruit called the cashew apple.", rarity: "Very rare", points: 60, question: "Where does the cashew seed grow?", answer: "Attached beneath the cashew apple" }
+    ];
+    const foodEgg = document.querySelector("#food-egg");
+    const foodSplash = document.querySelector("#food-splash");
+    const foodEggEmoji = document.querySelector("#food-splash-emoji");
+    const foodEggTitle = document.querySelector("#food-egg-title");
+    const foodEggFact = document.querySelector("#food-egg-fact");
+    const foodEggPoints = document.querySelector("#food-egg-points");
+    const foodEggClose = document.querySelector("#food-egg-close");
+    const menuDate = document.querySelector("#menu-date");
+    const dailyMainInput = document.querySelector("#daily-main-input");
+    const dailyOptionsInput = document.querySelector("#daily-options-input");
+    const dailyMainNode = document.querySelector("#daily-main-node");
+    const menuSourceNote = document.querySelector("#menu-source-note");
+    const quizQuestion = document.querySelector("#quiz-question");
+    const quizProgress = document.querySelector("#quiz-progress");
+    const quizTier = document.querySelector("#quiz-tier");
+    const quizTimer = document.querySelector("#quiz-timer");
+    const quizAnswerForm = document.querySelector("#quiz-answer-form");
+    const quizAnswer = document.querySelector("#quiz-answer");
+    const quizSubmit = document.querySelector("#quiz-submit");
+    const quizNext = document.querySelector("#quiz-next");
+    const quizResult = document.querySelector("#quiz-result");
+    let focusBeforeFoodEgg = null;
+    let nextFoodFactIndex = Number(localStorage.getItem("lunch-food-fact-index") || "0");
+    let lunchPoints = 0;
+    let quizAnswered = false;
+    let dailyQuizQuestions = [];
+    let dailyQuizIndex = 0;
+    let dailyQuizScore = 0;
+    let quizDateKey = "";
+    let quizTimeLeft = 20;
+    let quizTimerId = null;
+
+    const lunchQuizTiers = [
+      { name: "Lunch-Line Regular", points: 10 },
+      { name: "Cafeteria Scholar", points: 30 },
+      { name: "Rare Bite", points: 60 },
+      { name: "Deep-Cut Dish", points: 95 },
+      { name: "One-in-a-Lunchbox", points: 100 }
+    ];
+    const lunchQuizBank = [
+      { question: "Name a fermented food.", answers: [["yogurt", "pickles", "sourdough"], ["kimchi", "sauerkraut", "miso"], ["natto", "tempeh", "kefir"], ["hákarl", "hakarl", "garum"], ["kiviak"]] },
+      { question: "Name a kind of dumpling.", answers: [["ravioli", "wonton"], ["pierogi", "gyoza", "mandu"], ["khinkali", "manti"], ["bánh bột lọc", "banh bot loc"], ["kroppkakor"]] },
+      { question: "Name a tea variety or tea preparation.", answers: [["black tea", "green tea", "white tea"], ["oolong", "matcha", "masala chai"], ["gyokuro", "hojicha", "genmaicha", "pu erh", "pu-erh"], ["kukicha", "yaupon", "kashmiri chai", "pink tea", "noon chai", "lapsang souchong"], ["awabancha"]] },
+      { question: "Name a type of noodle.", answers: [["spaghetti", "ramen", "rice noodles", "egg noodles"], ["udon", "soba", "rice vermicelli"], ["naengmyeon", "biangbiang noodles"], ["liangpi", "suan la fen"], ["milmyeon"]] },
+      { question: "Name a kind of cheese.", answers: [["cheddar", "mozzarella", "brie", "swiss"], ["feta", "gouda", "parmesan"], ["taleggio", "mimolette"], ["époisses", "epoisses", "roquefort"], ["pule cheese"]] },
+      { question: "Name a citrus fruit.", answers: [["orange", "lemon", "mandarin", "tangerine"], ["lime", "grapefruit"], ["pomelo", "yuzu"], ["calamansi", "finger lime"], ["sudachi"]] },
+      { question: "Name a rice dish.", answers: [["fried rice", "rice pudding", "congee"], ["biryani", "paella", "pilaf"], ["jollof rice", "tahdig"], ["thieboudienne", "kabsa"], ["nasi kerabu"]] },
+      { question: "Name an edible bean or legume.", answers: [["chickpea", "chickpeas", "black bean", "black beans"], ["lentil", "lentils", "fava bean", "fava beans"], ["lupini", "pigeon pea", "pigeon peas"], ["bambara groundnut"], ["marama bean"]] },
+      { question: "Name a spice used in cooking.", answers: [["cinnamon", "black pepper"], ["cumin", "coriander"], ["sumac", "asafoetida"], ["grains of paradise", "ajwain"], ["mahlab"]] },
+      { question: "Name a pastry.", answers: [["croissant", "doughnut", "donut"], ["baklava", "strudel"], ["kouign-amann", "canelé", "canele"], ["pastel de nata", "sfogliatella"], ["kürtőskalács"]] },
+      { question: "Name an edible mushroom.", answers: [["button mushroom", "portobello", "white mushroom"], ["shiitake", "oyster mushroom"], ["porcini", "chanterelle"], ["matsutake", "morel"], ["pied bleu", "blewit"]] },
+      { question: "Name an oil used in cooking.", answers: [["olive oil", "canola oil"], ["sesame oil", "peanut oil"], ["avocado oil", "walnut oil"], ["perilla oil", "poppy seed oil"], ["sacha inchi oil"]] },
+      { question: "Name an edible leafy green.", answers: [["spinach", "kale"], ["bok choy", "collard greens"], ["mustard greens", "amaranth leaves"], ["purslane", "water spinach"], ["chaya leaves"]] },
+      { question: "Name an edible seaweed.", answers: [["nori", "kelp"], ["kombu", "wakame"], ["dulse", "hijiki"], ["arame", "ogonori"], ["tosaka-nori"]] },
+      { question: "Name a kind of vinegar.", answers: [["apple cider vinegar", "balsamic vinegar"], ["rice vinegar", "red wine vinegar"], ["sherry vinegar", "black vinegar"], ["coconut vinegar", "cane vinegar"], ["kurozu"]] },
+      { question: "Name a pickled food.", answers: [["cucumber pickle", "pickled cucumber", "pickled onion"], ["pickled daikon", "kimchi"], ["umeboshi", "pickled mustard greens"], ["torshi", "achar"], ["fukujinzuke"]] },
+      { question: "Name a kind of flatbread.", answers: [["tortilla", "pita"], ["naan", "lavash"], ["injera", "paratha"], ["barbari", "laobing"], ["sangak"]] },
+      { question: "Name a kind of soup.", answers: [["tomato soup", "chicken noodle soup"], ["miso soup", "gazpacho"], ["avgolemono", "borscht"], ["caldeirada", "pho"], ["sopa de pedra"]] },
+      { question: "Name a method used to cook food.", answers: [["baking", "frying"], ["braising", "steaming"], ["confit", "smoking"], ["en papillote", "sous vide"], ["cooking en vessie"]] },
+      { question: "Name an edible seed used in cooking.", answers: [["sesame", "chia"], ["flax", "pumpkin seed"], ["nigella", "caraway"], ["fenugreek", "hemp seed"], ["chironji"]] }
+    ];
+
+    function closeFoodEgg() {
+      foodEgg.classList.remove("is-visible");
+      foodEgg.setAttribute("aria-hidden", "true");
+      foodSplash.classList.remove("is-flinging");
+      if (focusBeforeFoodEgg instanceof HTMLElement && focusBeforeFoodEgg.isConnected) {
+        focusBeforeFoodEgg.focus();
+      }
+    }
+
+    function openFoodEgg() {
+      const surprise = foodFacts[nextFoodFactIndex % foodFacts.length];
+      nextFoodFactIndex = (nextFoodFactIndex + 1) % foodFacts.length;
+      localStorage.setItem("lunch-food-fact-index", String(nextFoodFactIndex));
+      lunchPoints += surprise.points;
+      focusBeforeFoodEgg = document.activeElement;
+      foodEggTitle.textContent = `${surprise.name} fact!`;
+      foodEggEmoji.textContent = surprise.emoji;
+      foodEggFact.textContent = surprise.fact;
+      foodEggPoints.textContent = `+${surprise.points} points · ${surprise.rarity} fact · Total: ${lunchPoints}`;
+      foodEgg.classList.add("is-visible");
+      foodEgg.setAttribute("aria-hidden", "false");
+      foodSplash.classList.remove("is-flinging");
+      requestAnimationFrame(() => foodSplash.classList.add("is-flinging"));
+      foodEggClose.focus();
+    }
+
+    foodEggClose.addEventListener("click", closeFoodEgg);
+    foodEgg.addEventListener("click", (event) => {
+      if (event.target === foodEgg) closeFoodEgg();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (foodEgg.classList.contains("is-visible") && event.key === "Escape") {
+        closeFoodEgg();
+        return;
+      }
+      if (event.code !== "Space" || event.repeat || foodEgg.classList.contains("is-visible")) return;
+      if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, button, [contenteditable='true']")) return;
+      event.preventDefault();
+      openFoodEgg();
+    });
+
+    function renderDailyMenuWeb() {
+      const today = new Date();
+      menuDate.textContent = new Intl.DateTimeFormat("en-US", {
+        weekday: "long",
+        month: "long",
+        day: "numeric"
+      }).format(today);
+      dailyMainNode.textContent = dailyMainInput.value.trim() || "Add today's main lunch";
+      const options = dailyOptionsInput.value.split(/[,;\n]/).map((item) => item.trim()).filter(Boolean);
+      for (let index = 0; index < 6; index += 1) {
+        const node = document.querySelector(`#daily-option-${index}`);
+        const option = options[index];
+        node.textContent = option || "Daily option";
+        node.classList.toggle("empty", !option);
+      }
+      if (options.length > 6) {
+        menuSourceNote.textContent = `Showing the first 6 of ${options.length} available choices in the web. All entered items remain in the text box below.`;
+      } else if (dailyMainInput.value.trim() || options.length) {
+        menuSourceNote.textContent = "Showing the SchoolCafe items entered for today's Waukee High School lunch.";
+      } else {
+        menuSourceNote.textContent = "Today's SchoolCafe items aren't loaded yet. Select Guest → Waukee High School → Grade 11 → Lunch, then enter the listed items below.";
+      }
+    }
+
+    document.querySelector("#daily-menu-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      renderDailyMenuWeb();
+    });
+
+    function currentDateKey() {
+      const today = new Date();
+      const month = String(today.getMonth() + 1).padStart(2, "0");
+      const day = String(today.getDate()).padStart(2, "0");
+      return `${today.getFullYear()}-${month}-${day}`;
+    }
+
+    function buildDailyQuiz() {
+      const [year, month, day] = currentDateKey().split("-").map(Number);
+      const dayNumber = Math.floor(Date.UTC(year, month - 1, day) / 86400000);
+      const start = (dayNumber * 4) % lunchQuizBank.length;
+      return Array.from({ length: 4 }, (_, index) => lunchQuizBank[(start + index) % lunchQuizBank.length]);
+    }
+
+    function normalizeQuizAnswer(answer) {
+      return answer
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim()
+        .replace(/^(a|an|the)\s+/, "");
+    }
+
+    function stopQuizTimer() {
+      if (quizTimerId !== null) {
+        window.clearInterval(quizTimerId);
+        quizTimerId = null;
+      }
+    }
+
+    function finishQuizAnswer(tier, timedOut = false) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      stopQuizTimer();
+      quizAnswer.disabled = true;
+      quizSubmit.disabled = true;
+      quizSubmit.hidden = true;
+      quizNext.hidden = false;
+      if (timedOut) {
+        quizResult.textContent = "Time's up—no answer recorded, 0 points.";
+        return;
+      }
+      dailyQuizScore += tier.points;
+      lunchPoints += tier.points;
+      quizResult.textContent = `${tier.name} answer! +${tier.points} lunch points.`;
+    }
+
+    function renderDailyQuiz() {
+      stopQuizTimer();
+      const todayKey = currentDateKey();
+      if (todayKey !== quizDateKey) {
+        quizDateKey = todayKey;
+        dailyQuizQuestions = buildDailyQuiz();
+        dailyQuizIndex = 0;
+        dailyQuizScore = 0;
+        quizAnswered = false;
+      }
+
+      if (dailyQuizIndex >= dailyQuizQuestions.length) {
+        quizProgress.textContent = "Today's round is complete · 4 questions";
+        quizTier.textContent = "";
+        quizTimer.textContent = "";
+        quizQuestion.textContent = "Nice run! Come back tomorrow for a fresh lunch quiz.";
+        quizAnswerForm.hidden = true;
+        quizNext.hidden = true;
+        quizResult.textContent = `You earned ${dailyQuizScore} lunch points today.`;
+        return;
+      }
+
+      const item = dailyQuizQuestions[dailyQuizIndex];
+      quizProgress.textContent = `Question ${dailyQuizIndex + 1} of 4`;
+      quizTier.textContent = lunchQuizTiers.map((tier) => `${tier.name} ${tier.points}`).join(" · ");
+      quizQuestion.textContent = item.question;
+      quizAnswerForm.hidden = false;
+      quizAnswer.disabled = false;
+      quizAnswer.value = "";
+      quizSubmit.disabled = false;
+      quizSubmit.hidden = false;
+      quizNext.hidden = true;
+      quizNext.textContent = dailyQuizIndex === dailyQuizQuestions.length - 1 ? "Finish today's round" : "Next question";
+      quizAnswered = false;
+      quizResult.textContent = "";
+      quizTimeLeft = 20;
+      quizTimer.textContent = "20 seconds";
+      quizTimerId = window.setInterval(() => {
+        quizTimeLeft -= 1;
+        quizTimer.textContent = `${quizTimeLeft} second${quizTimeLeft === 1 ? "" : "s"}`;
+        if (quizTimeLeft <= 0) finishQuizAnswer(null, true);
+      }, 1000);
+      quizAnswer.focus();
+    }
+
+    quizAnswerForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (quizAnswered) return;
+      const response = normalizeQuizAnswer(quizAnswer.value);
+      if (!response) {
+        quizResult.textContent = "Type an answer first.";
+        quizAnswer.focus();
+        return;
+      }
+
+      const item = dailyQuizQuestions[dailyQuizIndex];
+      const tierIndex = item.answers.findIndex((answers) =>
+        answers.some((answer) => normalizeQuizAnswer(answer) === response)
+      );
+      finishQuizAnswer(lunchQuizTiers[tierIndex === -1 ? 1 : tierIndex]);
+    });
+
+    quizNext.addEventListener("click", () => {
+      if (!quizAnswered) return;
+      dailyQuizIndex += 1;
+      renderDailyQuiz();
+    });
+
+    function scheduleDailyRefresh() {
+      const now = new Date();
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+      window.setTimeout(() => {
+        renderDailyMenuWeb();
+        renderDailyQuiz();
+        scheduleDailyRefresh();
+      }, tomorrow.getTime() - now.getTime());
+    }
+
+    renderDailyMenuWeb();
+    render();
+    renderDailyQuiz();
+    scheduleDailyRefresh();
+  </script>
+</body>
+</html>
