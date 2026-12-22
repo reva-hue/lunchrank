@@ -226,11 +226,11 @@
     }
     .section-heading h2 { margin: 0; font-size: 1.45rem; letter-spacing: -.03em; }
     .section-heading p { margin: 0; color: var(--muted); font-size: .9rem; }
-    .game-columns { display: grid; grid-template-columns: minmax(0, 1fr) 315px; align-items: start; gap: 20px; }
-    .leaderboard-column { min-width: 0; }
+    .game-columns { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 20px; }
+    .view-tabs { display: flex; gap: 8px; margin: 0 0 14px; }
     .daily-menu-panel {
-      position: sticky;
-      top: 16px;
+      width: min(100%, 650px);
+      justify-self: center;
       padding: 18px;
       border: 1px solid #dfe7dc;
       border-radius: 22px;
@@ -263,7 +263,7 @@
       overflow-wrap: anywhere;
       transform: translate(-50%, -50%);
     }
-    .web-center { left: 50%; top: 50%; width: 106px; height: 66px; border: 2px solid #667d5f; border-radius: 50%; background: #e6eddf; font-size: .72rem; }
+    .web-center { left: 50%; top: 50%; width: 106px; min-height: 66px; border: 2px solid #667d5f; border-radius: 50%; background: #e6eddf; font-size: .72rem; }
     .web-inner { min-width: 49px; min-height: 30px; border-color: #e1ca89; background: #fff7db; }
     .web-outer { width: 88px; }
     .web-outer.empty { color: #849080; border-style: dashed; background: #f9faf5; }
@@ -379,7 +379,7 @@
     .dish-name { overflow-wrap: anywhere; font-weight: 850; }
     .rank-title { margin-top: 4px; color: var(--muted); font-size: .8rem; font-weight: 750; }
     .rating-controls { display: grid; gap: 7px; }
-    .rating-control { display: grid; grid-template-columns: 39px minmax(0, 1fr) 18px; align-items: center; gap: 4px; }
+    .rating-control { display: grid; grid-template-columns: 64px minmax(0, 1fr) 22px; align-items: center; gap: 4px; }
     .rating-label { color: var(--muted); font-size: .63rem; font-weight: 850; }
     .rating-value { color: var(--ink); font-size: .72rem; font-weight: 900; text-align: right; }
     .rating-slider { width: 100%; accent-color: var(--purple); }
@@ -408,6 +408,26 @@
     }
     .note { margin: 17px 0 0; color: var(--muted); font-size: .8rem; text-align: center; }
 
+    @media (max-width: 1000px) {
+      .ranking-tabs, .view-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .ranking-tab { min-width: 0; padding: 8px; line-height: 1.25; }
+      .lunch-card {
+        grid-template-columns: 40px 54px minmax(0, 1fr);
+        grid-template-areas:
+          "rank avatar scores"
+          "details details details"
+          "controls controls controls";
+        gap: 9px;
+        padding: 12px;
+      }
+      .rank-number { grid-area: rank; width: 40px; height: 40px; }
+      .food-avatar { grid-area: avatar; width: 52px; height: 52px; border-radius: 16px; }
+      .lunch-details { grid-area: details; min-width: 0; }
+      .rating-controls { grid-area: controls; }
+      .score-stack { grid-area: scores; display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; }
+      .score-badge, .wellness-badge { min-width: 58px; padding: 5px 4px; font-size: .67rem; }
+    }
+
     @media (max-width: 650px) {
       .page { width: min(100% - 22px, 540px); padding-top: 24px; }
       .game-columns { grid-template-columns: 1fr; }
@@ -418,13 +438,6 @@
       .winner-food { font-size: 7rem; }
       .palace-art { top: 55%; right: 5%; padding: 8px 10px; white-space: nowrap; transform: rotate(3deg); }
       .section-heading { align-items: start; flex-direction: column; }
-      .ranking-tabs { flex-wrap: wrap; }
-      .lunch-card { grid-template-columns: 40px 54px minmax(0, 1fr) 61px; gap: 9px; padding: 12px; }
-      .rank-number { width: 40px; height: 40px; }
-      .food-avatar { width: 52px; height: 52px; border-radius: 16px; }
-      .rating-controls { grid-column: 3 / 5; grid-row: 2; }
-      .score-stack { grid-column: 4; grid-row: 1; }
-      .score-badge, .wellness-badge { min-width: 58px; padding: 5px 4px; font-size: .67rem; }
       .quiz-status { align-items: flex-start; flex-direction: column; }
       .quiz-answer-form { grid-template-columns: 1fr; }
     }
@@ -524,8 +537,6 @@
       <div class="palace-art" aria-hidden="true">“I am the best!”</div>
     </section>
 
-    <div class="game-columns">
-      <div class="leaderboard-column">
     <section aria-labelledby="add-title">
       <div class="section-heading">
         <h2 id="add-title">Add a lunch to the kingdom</h2>
@@ -538,7 +549,13 @@
       </form>
     </section>
 
-    <section aria-labelledby="rank-title">
+    <div class="view-tabs" role="group" aria-label="Choose lunch view">
+      <button class="ranking-tab" id="ranking-view" type="button" aria-pressed="true" aria-controls="leaderboard-panel">🏆 Rankings</button>
+      <button class="ranking-tab" id="daily-menu-view" type="button" aria-pressed="false" aria-controls="daily-menu-panel">🌐 Today's lunch web</button>
+    </div>
+
+    <div class="game-columns">
+    <section id="leaderboard-panel" aria-labelledby="rank-title">
       <div class="section-heading">
         <h2 id="rank-title">The lunch leaderboard</h2>
         <p>Rate flavor and better-for-you options separately.</p>
@@ -549,11 +566,10 @@
       </div>
       <p class="note" id="ranking-description">Taste ranking: score each lunch from 0 to 10.</p>
       <div class="rank-list" id="rank-list" aria-live="polite"></div>
-      <p class="note">The 20 lunch examples and wellness scores are playful estimates, not a verified live SchoolCafe menu or nutrition analysis. “Skin-support” notes use general nutrient language, not dermatology advice. Suggested glow-up ingredients are food add-ins.</p>
+      <p class="note">The leaderboard's 20 sample lunches and wellness scores are playful estimates, not nutrition analysis. Today's lunch web is fetched from SchoolCafé. “Skin-support” notes use general nutrient language, not dermatology advice. Suggested glow-up ingredients are food add-ins.</p>
     </section>
-      </div>
 
-      <aside class="daily-menu-panel" aria-labelledby="daily-menu-title">
+      <section class="daily-menu-panel" id="daily-menu-panel" aria-labelledby="daily-menu-title" hidden>
         <div class="menu-school">Waukee High School · Grade 11 · Lunch</div>
         <h2 id="daily-menu-title">Today's lunch web</h2>
         <div class="menu-date" id="menu-date"></div>
@@ -594,7 +610,7 @@
           <button class="primary-button" type="submit">Update lunch web</button>
         </form>
         <a class="menu-link" href="https://www.schoolcafe.com/menus/0" target="_blank" rel="noopener noreferrer">Open today's SchoolCafe menu ↗</a>
-      </aside>
+      </section>
     </div>
 
     <section class="daily-quiz" aria-labelledby="daily-quiz-title">
@@ -653,6 +669,32 @@
       { name: "Chicken fajita", rating: 8, health: 7, emoji: "🌯", skinTerm: "Colorful-plant support", glowUp: "Add peppers, beans, and a whole-grain tortilla." },
       { name: "Baked potato bar", rating: 6, health: 8, emoji: "🥔", skinTerm: "Barrier-nutrient support", glowUp: "Top with beans and broccoli; add plain yogurt." }
     ];
+
+    const APPETITE_ENTREES_BY_DATE = {
+      "2026-12-07": [
+        ["Cheesy Pizza Crunchers", "Grape Uncrustable Entree w/ String Cheese and Crackers", "Honey Sriracha Chicken", "Strawberry Uncrustable Entree w/ String Cheese and Crackers"],
+        ["Grape Uncrustable Entree w/ String Cheese and Crackers", "Nacho Bar Entree", "Pork Tenderloin Sandwich", "Strawberry Uncrustable Entree w/ String Cheese and Crackers"],
+        ["Breaded Chicken Sandwich", "French Toast Sticks", "Grape Uncrustable Entree w/ String Cheese and Crackers", "Pork Sausage Patty", "Strawberry Uncrustable Entree w/ String Cheese and Crackers"],
+        ["Grape Uncrustable Entree w/ String Cheese and Crackers", "Hamburger", "Pork Carnita Street Tacos", "Strawberry Uncrustable Entree w/ String Cheese and Crackers"],
+        ["Big Daddy Buffalo Chicken Pizza", "Big Daddy's Four Cheese Pizza", "Cook's Choice", "Grape Uncrustable Entree w/ String Cheese and Crackers", "Strawberry Uncrustable Entree w/ String Cheese and Crackers"]
+      ],
+      "2026-12-14": [
+        ["Breaded Mozzarella Cheese Sticks", "Grape Uncrustable Entree w/ String Cheese and Crackers", "Mandarin Orange Chicken", "Strawberry Uncrustable Entree w/ String Cheese and Crackers"],
+        ["Build-Your-Own Burrito Bowl", "Cheesy Garlic French Bread Pizza", "Grape Uncrustable Entree w/ String Cheese and Crackers", "Pepperoni French Bread Pizza", "Strawberry Uncrustable Entree w/ String Cheese and Crackers"],
+        ["Grape Uncrustable Entree w/ String Cheese and Crackers", "Italian Beef Pasta Bake", "Strawberry Uncrustable Entree w/ String Cheese and Crackers", "Wild Mike's Cheese Bites w/ Garlic Herb Seasoning"],
+        ["Grape Uncrustable Entree w/ String Cheese and Crackers", "Strawberry Uncrustable Entree w/ String Cheese and Crackers", "White Cheese Mac & Cheese", "Wild Mike's Personal Cheese Pizza", "Wild Mike's Personal Pepperoni Pizza"],
+        ["Bone-In Chicken Wings", "Grape Uncrustable Entree w/ String Cheese and Crackers", "Homemade Chili", "Strawberry Uncrustable Entree w/ String Cheese and Crackers"]
+      ]
+    };
+    const APPETITE_ENTREE_NAMES = new Set(Object.values(APPETITE_ENTREES_BY_DATE)
+      .flat(2)
+      .map((name) => name.trim().replace(/\s+/g, " ").toLocaleLowerCase()));
+    const APPETITE_STORAGE_KEY = "lunchboard-v1";
+    const SCHOOLCAFE_MENU_API = "https://webapis.schoolcafe.com/api/CalendarView/GetDailyMenuitemsByGrade";
+    const SCHOOLCAFE_SCHOOL_ID = "9b99298c-40e1-49b9-9b76-47b4dd3378fc";
+    const SCHOOLCAFE_SERVING_LINE = "HS LUNCH";
+    const SCHOOLCAFE_GRADE = "11";
+    const SCHOOLCAFE_REFRESH_INTERVAL = 30 * 60 * 1000;
 
     const portraitLooks = [
       { bg: "#dce9dc", skin: "#e6b893", hair: "#432b25", style: 0, glam: "💫" },
@@ -791,6 +833,7 @@
         portrait.innerHTML = profilePicture(lunch);
 
         const details = document.createElement("div");
+        details.className = "lunch-details";
         const name = document.createElement("div");
         name.className = "dish-name";
         name.textContent = lunch.name;
@@ -947,6 +990,15 @@
     const dailyOptionsInput = document.querySelector("#daily-options-input");
     const dailyMainNode = document.querySelector("#daily-main-node");
     const menuSourceNote = document.querySelector("#menu-source-note");
+    const dailyMenuOverrides = new Map();
+    const leaderboardPanel = document.querySelector("#leaderboard-panel");
+    const dailyMenuPanel = document.querySelector("#daily-menu-panel");
+    const rankingViewButton = document.querySelector("#ranking-view");
+    const dailyMenuViewButton = document.querySelector("#daily-menu-view");
+    let appetiteMenuSignature = null;
+    let liveSchoolCafeMenu = { dateKey: "", entrees: [], status: "idle", fetchedAt: null, error: null };
+    let liveMenuRequest = null;
+    let lastSchoolCafeRefreshAt = 0;
     const quizQuestion = document.querySelector("#quiz-question");
     const quizProgress = document.querySelector("#quiz-progress");
     const quizTier = document.querySelector("#quiz-tier");
@@ -1038,15 +1090,65 @@
       openFoodEgg();
     });
 
+    function getAppetiteMenuForDate(today) {
+      const dayIndex = (today.getDay() + 6) % 7;
+      const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - dayIndex);
+      const weekKey = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, "0")}-${String(monday.getDate()).padStart(2, "0")}`;
+      const preloadedEntrees = dayIndex < 5 ? APPETITE_ENTREES_BY_DATE[weekKey]?.[dayIndex] || [] : [];
+      try {
+        const rawState = localStorage.getItem(APPETITE_STORAGE_KEY);
+        const state = rawState ? JSON.parse(rawState) : null;
+        const savedWeek = state?.menus?.[weekKey];
+        const hasSavedMenu = Array.isArray(savedWeek)
+          && savedWeek.some((dayMenu) => Array.isArray(dayMenu) && dayMenu.length > 0);
+        if (hasSavedMenu) {
+          const savedItems = Array.isArray(savedWeek[dayIndex]) ? savedWeek[dayIndex] : [];
+          const entrees = savedItems.filter((item) => typeof item === "string"
+            && APPETITE_ENTREE_NAMES.has(item.trim().replace(/\s+/g, " ").toLocaleLowerCase()));
+          return { entrees, signature: JSON.stringify(savedItems), source: "Appetite" };
+        }
+      } catch (error) {
+        console.error("Could not read the saved Appetite menu.", error);
+        return { entrees: preloadedEntrees, signature: JSON.stringify(preloadedEntrees), source: "preloaded", error: true };
+      }
+      return { entrees: preloadedEntrees, signature: JSON.stringify(preloadedEntrees), source: "preloaded", error: false };
+    }
+
+    function parseSchoolCafeEntrees(menuData) {
+      if (!menuData || typeof menuData !== "object" || Array.isArray(menuData)) {
+        throw new Error("SchoolCafé returned an unexpected menu response.");
+      }
+      if (Object.keys(menuData).length === 0) return [];
+      if (!Array.isArray(menuData.ENTREES)) {
+        throw new Error("SchoolCafé's response did not include an entrée list.");
+      }
+      return menuData.ENTREES
+        .map((item) => typeof item?.MenuItemDescription === "string" ? item.MenuItemDescription.trim() : "")
+        .filter(Boolean);
+    }
+
     function renderDailyMenuWeb() {
       const today = new Date();
+      const todayKey = currentDateKey();
       menuDate.textContent = new Intl.DateTimeFormat("en-US", {
         weekday: "long",
         month: "long",
         day: "numeric"
       }).format(today);
-      dailyMainNode.textContent = dailyMainInput.value.trim() || "Add today's main lunch";
-      const options = dailyOptionsInput.value.split(/[,;\n]/).map((item) => item.trim()).filter(Boolean);
+      const automaticMenu = getAppetiteMenuForDate(today);
+      if (appetiteMenuSignature !== null && appetiteMenuSignature !== automaticMenu.signature) {
+        dailyMenuOverrides.delete(todayKey);
+      }
+      appetiteMenuSignature = automaticMenu.signature;
+      const liveMenu = liveSchoolCafeMenu.dateKey === todayKey ? liveSchoolCafeMenu : null;
+      const hasLiveMenu = Boolean(liveMenu?.fetchedAt);
+      const automaticEntrees = hasLiveMenu ? liveMenu.entrees : automaticMenu.entrees;
+      const override = dailyMenuOverrides.get(todayKey);
+      const mainLunch = override?.main ?? automaticEntrees[0] ?? "";
+      const options = override?.options ?? automaticEntrees.slice(1);
+      dailyMainInput.value = mainLunch;
+      dailyOptionsInput.value = options.join(", ");
+      dailyMainNode.textContent = mainLunch || "No lunch loaded for today";
       for (let index = 0; index < 6; index += 1) {
         const node = document.querySelector(`#daily-option-${index}`);
         const option = options[index];
@@ -1055,16 +1157,134 @@
       }
       if (options.length > 6) {
         menuSourceNote.textContent = `Showing the first 6 of ${options.length} available choices in the web. All entered items remain in the text box below.`;
-      } else if (dailyMainInput.value.trim() || options.length) {
-        menuSourceNote.textContent = "Showing the SchoolCafe items entered for today's Waukee High School lunch.";
+      } else if (override) {
+        menuSourceNote.textContent = "Showing the lunch items entered for today.";
+      } else if (liveMenu?.status === "success") {
+        menuSourceNote.textContent = automaticEntrees.length
+          ? `Live SchoolCafé menu · refreshed ${new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(liveMenu.fetchedAt)} · checks every 30 minutes.`
+          : "SchoolCafé lists no lunch entrees for today · checks every 30 minutes.";
+      } else if (liveMenu?.status === "weekend") {
+        menuSourceNote.textContent = "SchoolCafé does not schedule school lunch menus on weekends.";
+      } else if (liveMenu?.status === "loading") {
+        menuSourceNote.textContent = hasLiveMenu
+          ? `Refreshing the SchoolCafé menu · showing the last successful update from ${new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(liveMenu.fetchedAt)}.`
+          : "Loading today's live menu from SchoolCafé.";
+      } else if (liveMenu?.status === "error") {
+        const fallback = hasLiveMenu
+          ? `Showing the last successful SchoolCafé menu from ${new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(liveMenu.fetchedAt)}.`
+          : automaticMenu.source === "Appetite"
+            ? "Showing the menu saved in Appetite instead."
+            : automaticEntrees.length
+              ? "Showing the preloaded menu instead."
+              : "No cached menu is available.";
+        menuSourceNote.textContent = `Could not refresh SchoolCafé: ${liveMenu.error} ${fallback}`;
+      } else if (automaticMenu.error) {
+        menuSourceNote.textContent = "Could not read the saved Appetite menu. Showing any preloaded items instead.";
+      } else if (automaticMenu.source === "Appetite") {
+        menuSourceNote.textContent = automaticEntrees.length
+          ? "Synced from today's menu saved in Appetite. Saving menu edits there updates this web automatically."
+          : "Synced from Appetite, but no recognized entrees are saved for today.";
+      } else if (automaticEntrees.length) {
+        menuSourceNote.textContent = "Showing today's preloaded Waukee SchoolCafe entrees from Appetite. The center shows the first entree; other entrees appear around it.";
       } else {
-        menuSourceNote.textContent = "Today's SchoolCafe items aren't loaded yet. Select Guest → Waukee High School → Grade 11 → Lunch, then enter the listed items below.";
+        menuSourceNote.textContent = "No menu is available for today. In Appetite, use Edit menu and save this week's menu to sync it here, or enter today's menu below.";
+      }
+    }
+
+    async function refreshSchoolCafeMenu() {
+      if (liveMenuRequest) return liveMenuRequest;
+      const today = new Date();
+      const dateKey = currentDateKey();
+      const dayIndex = today.getDay();
+      if (dayIndex === 0 || dayIndex === 6) {
+        liveSchoolCafeMenu = { dateKey, entrees: [], status: "weekend", fetchedAt: new Date(), error: null };
+        renderDailyMenuWeb();
+        return;
+      }
+
+      const previousMenu = liveSchoolCafeMenu.dateKey === dateKey ? liveSchoolCafeMenu : null;
+      liveSchoolCafeMenu = {
+        dateKey,
+        entrees: previousMenu?.entrees || [],
+        status: "loading",
+        fetchedAt: previousMenu?.fetchedAt || null,
+        error: null
+      };
+      lastSchoolCafeRefreshAt = Date.now();
+      renderDailyMenuWeb();
+
+      const parameters = new URLSearchParams({
+        SchoolId: SCHOOLCAFE_SCHOOL_ID,
+        ServingDate: `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`,
+        ServingLine: SCHOOLCAFE_SERVING_LINE,
+        MealType: "Lunch",
+        Grade: SCHOOLCAFE_GRADE,
+        PersonId: "null"
+      });
+      const request = (async () => {
+        try {
+          const response = await fetch(`${SCHOOLCAFE_MENU_API}?${parameters}`, {
+            headers: { Accept: "application/json" },
+            cache: "no-store"
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const menuData = await response.json();
+          const entrees = parseSchoolCafeEntrees(menuData);
+          if (currentDateKey() !== dateKey) return;
+          liveSchoolCafeMenu = { dateKey, entrees, status: "success", fetchedAt: new Date(), error: null };
+          dailyMenuOverrides.delete(dateKey);
+        } catch (error) {
+          console.error("Could not load today's SchoolCafé menu.", error);
+          if (currentDateKey() === dateKey) {
+            liveSchoolCafeMenu = {
+              dateKey,
+              entrees: previousMenu?.entrees || [],
+              status: "error",
+              fetchedAt: previousMenu?.fetchedAt || null,
+              error: error instanceof Error ? error.message : String(error)
+            };
+          }
+        }
+        renderDailyMenuWeb();
+      })();
+      liveMenuRequest = request;
+      try {
+        await request;
+      } finally {
+        if (liveMenuRequest === request) {
+          liveMenuRequest = null;
+          if (liveSchoolCafeMenu.dateKey !== currentDateKey()) refreshSchoolCafeMenu();
+        }
       }
     }
 
     document.querySelector("#daily-menu-form").addEventListener("submit", (event) => {
       event.preventDefault();
+      dailyMenuOverrides.set(currentDateKey(), {
+        main: dailyMainInput.value.trim(),
+        options: dailyOptionsInput.value.split(/[,;\n]/).map((item) => item.trim()).filter(Boolean)
+      });
       renderDailyMenuWeb();
+    });
+
+    window.addEventListener("storage", (event) => {
+      if (event.key === APPETITE_STORAGE_KEY || event.key === null) {
+        renderDailyMenuWeb();
+      }
+    });
+
+    rankingViewButton.addEventListener("click", () => {
+      leaderboardPanel.hidden = false;
+      dailyMenuPanel.hidden = true;
+      rankingViewButton.setAttribute("aria-pressed", "true");
+      dailyMenuViewButton.setAttribute("aria-pressed", "false");
+    });
+
+    dailyMenuViewButton.addEventListener("click", () => {
+      leaderboardPanel.hidden = true;
+      dailyMenuPanel.hidden = false;
+      rankingViewButton.setAttribute("aria-pressed", "false");
+      dailyMenuViewButton.setAttribute("aria-pressed", "true");
     });
 
     function currentDateKey() {
@@ -1187,16 +1407,27 @@
       const now = new Date();
       const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
       window.setTimeout(() => {
+        refreshSchoolCafeMenu();
         renderDailyMenuWeb();
         renderDailyQuiz();
         scheduleDailyRefresh();
       }, tomorrow.getTime() - now.getTime());
     }
 
+    window.setInterval(() => {
+      if (!document.hidden) refreshSchoolCafeMenu();
+    }, SCHOOLCAFE_REFRESH_INTERVAL);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && Date.now() - lastSchoolCafeRefreshAt >= SCHOOLCAFE_REFRESH_INTERVAL) {
+        refreshSchoolCafeMenu();
+      }
+    });
+
     renderDailyMenuWeb();
     render();
     renderDailyQuiz();
     scheduleDailyRefresh();
+    refreshSchoolCafeMenu();
   </script>
 </body>
 </html>
